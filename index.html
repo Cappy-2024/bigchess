@@ -30,8 +30,8 @@ button:disabled{opacity:.5;cursor:default}
 .g{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px}
 .pl{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;padding:3px 2px}
 .clk{font-variant-numeric:tabular-nums;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--bg)}.clk.on{background:var(--ac);color:var(--acfg)}.clk.low{background:var(--bad);color:#fff}
-.bd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:6px;overflow:hidden;user-select:none}
-.sq{position:relative;display:flex;align-items:center;justify-content:center;background:var(--lt);cursor:pointer;container-type:inline-size}
+.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:6px;overflow:hidden;user-select:none}
+.sq{min-width:0;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--lt);cursor:pointer;container-type:inline-size}
 .sq.k{background:var(--dk)}.sq.l::before,.sq.s::before{content:"";position:absolute;inset:0;background:var(--last)}.sq.s::before{background:var(--sel)}
 .sq.h::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#0003}
 .sq.hc::after{width:92%;height:92%;background:none;border:4px solid #0003;box-sizing:border-box}
@@ -134,11 +134,12 @@ const myCol=(s,l)=>isHost(l)?(l.hostWhite?'w':'b'):s.pid&&s.pid===me?(l.hostWhit
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const clockMs=(s,side)=>Math.max(0,s[side+'t']-(s.ts&&!s.res&&s.t===side?Date.now()-s.ts:0));
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const needName=()=>{if($('nm').value.trim())return false;$('settings').open=true;$('nm').focus();alert('Please enter your name first (under Settings).');return true};
 const name=()=>($('nm').value.trim()||'Player').slice(0,20);
 
 /* ---------- actions ---------- */
 async function create(){
- if(!db)return alert('Sign in to Claude to host a lobby.');
+ if(!db)return alert('Not connected to the database yet.');if(needName())return;
  const n=Math.min(12,Math.max(1,+$('cs').value||4)),t=Math.min(60,Math.max(1,+$('ct').value||10)),inc=Math.min(30,Math.max(0,+$('ci').value||0));
  const id=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
  $('mk').disabled=true;
@@ -158,7 +159,7 @@ async function move(s,m){const l=L[code],st=parse(s.fen),n=apply(st,m),now=Date.
 function onBoard(e){
  const a=e.target.closest('[data-act]');
  if(a){const act=a.dataset.act,s=S[a.dataset.id];
-  if(act==='join'){db.doc('seats/'+s.id).get().then(d=>{if(!d.data().pid)db.doc('seats/'+s.id).update({pid:me,pname:name()})})}
+  if(act==='join'){if(needName())return;db.doc('seats/'+s.id).get().then(d=>{if(!d.data().pid)db.doc('seats/'+s.id).update({pid:me,pname:name()})})}
   if(act==='leave')db.doc('seats/'+s.id).update({pid:'',pname:''});
   if(act==='start')start();
   if(act==='copy'){navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>{a.textContent='Copied!'},()=>{})}
@@ -224,9 +225,9 @@ function tick(){
   if(clockMs(s,s.t)<=0){flagged.add(s.id);end(s.id,s.t==='w'?'0-1':'1-0','time')}}}
 
 /* ---------- init ---------- */
-$('nm').value=store('sc_name')||'';$('th').value=store('sc_th')||'green';$('hn').value=store('sc_hn')||'1';
+$('nm').value=store('sc_name')||'';if(!$('nm').value)$('settings').open=true;$('th').value=store('sc_th')||'green';$('hn').value=store('sc_hn')||'1';
 function applySet(){document.body.dataset.b=$('th').value;hints=$('hn').value==='1';store('sc_name',$('nm').value);store('sc_th',$('th').value);store('sc_hn',$('hn').value);render()}
-['nm','th','hn'].forEach(i=>$(i).addEventListener('change',applySet));applySet();
+['nm','th','hn'].forEach(i=>$(i).addEventListener('change',applySet));$('nm').addEventListener('input',()=>store('sc_name',$('nm').value));applySet();
 $('mk').onclick=create;$('lobby').addEventListener('click',onBoard);
 setInterval(tick,250);
 if(location.hash.length>1)code=location.hash.slice(1).toUpperCase();
