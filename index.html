@@ -232,7 +232,7 @@ setInterval(tick,250);
 if(location.hash.length>1)code=location.hash.slice(1).toUpperCase();
 render();
 /* >>> PASTE YOUR FIREBASE CONFIG HERE (see README.md) <<< */
-const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE",projectId:"PASTE",appId:"PASTE"};
+const FIREBASE_CONFIG={apiKey:"AIzaSyA_U33jBy6VoN4OGq3QjBlnXvt_t7y9FK8",authDomain:"bigchess-ded54.firebaseapp.com",projectId:"bigchess-ded54",appId:"1:136774560177:web:8dc98fc7c91000e4383590"};
 (()=>{try{
  if(FIREBASE_CONFIG.apiKey.startsWith('PASTE')){$('list').textContent='Setup needed: add your Firebase config at the bottom of index.html (see README).';return}
  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
