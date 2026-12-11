@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simul Chess Lobby</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1b;--mut:#6b6a63;--card:#fff;--bd:#dcd8cc;--ac:#2f6f4f;--acfg:#fff;--bad:#b3261e;--lt:#eeeed2;--dk:#769656;--sel:#f6f669aa;--last:#bbcb2b88;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1a1a18;--fg:#eceae2;--mut:#a09f96;--card:#262624;--bd:#3d3c37;--ac:#5fae85;--acfg:#102017;--bad:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1a1a18;--fg:#eceae2;--mut:#a09f96;--card:#262624;--bd:#3d3c37;--ac:#5fae85;--acfg:#102017;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body[data-b="brown"]{--lt:#f0d9b5;--dk:#b58863}body[data-b="blue"]{--lt:#dee3e6;--dk:#8ca2ad}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut);gap:3px}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);min-width:0}
+input[type=number]{width:84px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+button.p{background:var(--ac);color:var(--acfg);border-color:var(--ac)}button.d{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut);font-size:.9rem}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}.li:first-child{border-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.grid.one{grid-template-columns:minmax(0,460px)}
+.g{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px}
+.pl{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;padding:3px 2px}
+.clk{font-variant-numeric:tabular-nums;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--bg)}.clk.on{background:var(--ac);color:var(--acfg)}.clk.low{background:var(--bad);color:#fff}
+.bd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:6px;overflow:hidden;user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;background:var(--lt);cursor:pointer;container-type:inline-size}
+.sq.k{background:var(--dk)}.sq.l::before,.sq.s::before{content:"";position:absolute;inset:0;background:var(--last)}.sq.s::before{background:var(--sel)}
+.sq.h::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#0003}
+.sq.hc::after{width:92%;height:92%;background:none;border:4px solid #0003;box-sizing:border-box}
+.pc{position:relative;z-index:1;font-size:min(8vw,3.2rem);line-height:1;font-size:70cqw}
+.pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,0 0 1px #000}.pc.b{color:#161616;text-shadow:0 0 1px #fff8}
+.st{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;padding-top:6px;gap:6px}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+details summary{cursor:pointer}
+body{--bg:#312e2b;--fg:#fff;--mut:#a7a6a2;--card:#262522;--bd:#3d3a37;--ac:#81b64c;--acfg:#fff;--bad:#e5645c;color-scheme:dark;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+header{background:#21201d;margin:-16px -16px 14px;padding:10px 16px}h1{font-size:1.35rem}
+.card{border-color:transparent;border-radius:10px}
+button{border:0;background:#454240;font-weight:600;min-height:42px;padding:10px 16px}
+button.p{background:#81b64c;color:#fff;box-shadow:0 4px 0 #537133;font-size:1.05rem}button.p:active{transform:translateY(2px);box-shadow:0 2px 0 #537133}button.d{background:#3a2523}
+input,select{background:#1f1e1c;border-color:#3d3a37;min-height:40px}
+.bn{position:sticky;top:0;z-index:6;background:#2b3d1e;border-left:6px solid #81b64c;border-radius:10px;padding:12px 14px;margin-bottom:14px;box-shadow:0 4px 14px #0006}
+.bt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
+.code{font:700 1.5rem ui-monospace,Menlo,monospace;letter-spacing:.15em;background:#0004;padding:2px 12px;border-radius:6px}
+.role{background:#81b64c;color:#fff;font-size:.75rem;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.06em}
+.bs{margin:6px 0 10px;font-size:1.05rem}
+.dot{width:12px;height:12px;border-radius:50%;background:#f0c040;animation:pu 1.4s infinite}.dot.go{background:#81b64c}
+@keyframes pu{50%{opacity:.3}}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.seat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:#1f1e1c;border-radius:10px;text-align:center}.seat.me{outline:2px solid #81b64c}
+.av{width:48px;height:48px;border-radius:50%;background:#454240;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700}.seat.me .av{background:#81b64c}
+.g{background:#262522;border-color:transparent}.g.my{outline:3px solid #81b64c}
+@media(max-width:600px){main{padding:10px}header{margin:-10px -10px 10px}.grid,.grid.one{grid-template-columns:1fr}.g{padding:6px}.pl{font-size:1rem}.row>*{flex:1 1 auto}.row>label{flex:1 1 40%}.code{font-size:1.3rem}.bn .row button{flex:1 1 40%}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body data-b="green">
+<main>
+<header><h1>♟ Simul Chess</h1><span class="mut" id="who"></span></header>
+
+<details class="card" id="settings"><summary><b>Settings</b></summary>
+<div class="row" style="margin-top:10px">
+<label>Your name<input id="nm" maxlength="20" placeholder="Name"></label>
+<label>Board colors<select id="th"><option value="green">Green</option><option value="brown">Classic brown</option><option value="blue">Slate blue</option></select></label>
+<label>Move hints<select id="hn"><option value="1">Show legal moves</option><option value="0">Hide</option></select></label>
+</div></details>
+
+<section id="home">
+<div class="card"><h2>Host a simul</h2>
+<div class="row">
+<label>Opponents (boards)<input id="cs" type="number" min="1" max="12" value="4"></label>
+<label>Minutes per board<input id="ct" type="number" min="1" max="60" value="10"></label>
+<label>Increment (sec)<input id="ci" type="number" min="0" max="30" value="0"></label>
+<label>You play<select id="cc"><option value="1">White on every board</option><option value="0">Black on every board</option></select></label>
+<button class="p" id="mk">Create lobby</button>
+</div>
+<p class="mut" style="margin:10px 0 0">Every board has its own clock. As host, your clock runs on each board where it’s your move.</p></div>
+<div class="card"><h2>Open lobbies</h2><div id="list" class="mut">Loading…</div></div>
+</section>
+
+<section id="lobby" hidden></section>
+</main>
+<script>
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -1';
+const D=[[-1,0],[1,0],[0,-1],[0,1]],DG=[[-1,-1],[-1,1],[1,-1],[1,1]],KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+const col=p=>p===p.toUpperCase()?'w':'b';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,me=null,L={},S={},code=null,sel=null,hints=true,flagged=new Set();
+
+/* ---------- chess engine ---------- */
+function parse(f){const [pl,t,c,ep]=f.split(' ');const b=[];for(const ch of pl.replace(/\//g,''))/\d/.test(ch)?b.push(...Array(+ch).fill('')):b.push(ch);return{b,t,c:c==='-'?'':c,ep:+ep}}
+function fen(s){let o=[];for(let r=0;r<8;r++){let row='',n=0;for(let c=0;c<8;c++){const p=s.b[r*8+c];if(p){if(n)row+=n;n=0;row+=p}else n++}if(n)row+=n;o.push(row)}return o.join('/')+' '+s.t+' '+(s.c||'-')+' '+s.ep}
+function attacked(b,sq,by){const r=sq>>3,c=sq&7,W=by==='w';const pr=W?r+1:r-1;
+ for(const dc of[-1,1]){const nc=c+dc;if(pr>=0&&pr<8&&nc>=0&&nc<8&&b[pr*8+nc]===(W?'P':'p'))return true}
+ for(const[dr,dc]of KN){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr*8+nc]===(W?'N':'n'))return true}
+ for(const[dr,dc]of[...D,...DG]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr*8+nc]===(W?'K':'k'))return true}
+ for(const[ds,a]of[[D,'r'],[DG,'b']])for(const[dr,dc]of ds){let nr=r+dr,nc=c+dc;while(nr>=0&&nr<8&&nc>=0&&nc<8){const p=b[nr*8+nc];if(p){if(col(p)===by&&(p.toLowerCase()===a||p.toLowerCase()==='q'))return true;break}nr+=dr;nc+=dc}}
+ return false}
+function apply(s,m){const b=s.b.slice(),p=b[m.f],k=p.toLowerCase(),w=col(p)==='w';let ep=-1,c=s.c;
+ if(k==='p'&&m.t===s.ep)b[m.t+(w?8:-8)]='';
+ b[m.t]=p;b[m.f]='';
+ if(k==='p'&&((m.t>>3)===0||(m.t>>3)===7))b[m.t]=w?'Q':'q';
+ if(k==='p'&&Math.abs(m.t-m.f)===16)ep=(m.f+m.t)/2;
+ if(k==='k'&&Math.abs(m.t-m.f)===2){if(m.t>m.f){b[m.f+1]=b[m.f+3];b[m.f+3]=''}else{b[m.f-1]=b[m.f-4];b[m.f-4]=''}}
+ if(k==='k')c=c.replace(w?/[KQ]/g:/[kq]/g,'');
+ for(const[sq,ch]of[[0,'q'],[7,'k'],[56,'Q'],[63,'K']])if(m.f===sq||m.t===sq)c=c.replace(ch,'');
+ return{b,t:s.t==='w'?'b':'w',c,ep}}
+function gen(s){const{b,t,c,ep}=s,out=[],en=t==='w'?'b':'w';
+ for(let f=0;f<64;f++){const p=b[f];if(!p||col(p)!==t)continue;const k=p.toLowerCase(),r=f>>3,cc=f&7;
+  if(k==='p'){const d=t==='w'?-1:1,nr=r+d;if(nr<0||nr>7)continue;
+   if(!b[nr*8+cc]){out.push({f,t:nr*8+cc});if(r===(t==='w'?6:1)&&!b[(nr+d)*8+cc])out.push({f,t:(nr+d)*8+cc})}
+   for(const dc of[-1,1]){const nc=cc+dc;if(nc<0||nc>7)continue;const q=nr*8+nc;if((b[q]&&col(b[q])===en)||q===ep)out.push({f,t:q})}}
+  else if(k==='n'||k==='k'){for(const[dr,dc]of(k==='n'?KN:[...D,...DG])){const nr=r+dr,nc=cc+dc;if(nr<0||nr>7||nc<0||nc>7)continue;const q=nr*8+nc;if(!b[q]||col(b[q])===en)out.push({f,t:q})}
+   if(k==='k'){const h=t==='w'?56:0,R=t==='w'?'R':'r';if(f===h+4&&!attacked(b,f,en)){
+    if(c.includes(t==='w'?'K':'k')&&!b[h+5]&&!b[h+6]&&b[h+7]===R&&!attacked(b,h+5,en))out.push({f,t:h+6});
+    if(c.includes(t==='w'?'Q':'q')&&!b[h+1]&&!b[h+2]&&!b[h+3]&&b[h]===R&&!attacked(b,h+3,en))out.push({f,t:h+2})}}}
+  else{const ds=k==='r'?D:k==='b'?DG:[...D,...DG];for(const[dr,dc]of ds){let nr=r+dr,nc=cc+dc;while(nr>=0&&nr<8&&nc>=0&&nc<8){const q=nr*8+nc;if(!b[q])out.push({f,t:q});else{if(col(b[q])===en)out.push({f,t:q});break}nr+=dr;nc+=dc}}}}
+ return out.filter(m=>{const n=apply(s,m);return!attacked(n.b,n.b.indexOf(t==='w'?'K':'k'),en)})}
+
+/* ---------- helpers ---------- */
+const seatsOf=c=>Object.values(S).filter(s=>s.code===c).sort((a,b)=>a.n-b.n);
+const isHost=l=>l&&l.host===me;
+const myCol=(s,l)=>isHost(l)?(l.hostWhite?'w':'b'):s.pid&&s.pid===me?(l.hostWhite?'b':'w'):null;
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clockMs=(s,side)=>Math.max(0,s[side+'t']-(s.ts&&!s.res&&s.t===side?Date.now()-s.ts:0));
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const name=()=>($('nm').value.trim()||'Player').slice(0,20);
+
+/* ---------- actions ---------- */
+async function create(){
+ if(!db)return alert('Sign in to Claude to host a lobby.');
+ const n=Math.min(12,Math.max(1,+$('cs').value||4)),t=Math.min(60,Math.max(1,+$('ct').value||10)),inc=Math.min(30,Math.max(0,+$('ci').value||0));
+ const id=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+ $('mk').disabled=true;
+ try{await db.doc('lobbies/'+id).set({host:me,hostName:name(),seats:n,time:t,inc,hostWhite:$('cc').value==='1',started:false,created:Date.now()});
+ for(let i=0;i<n;i++)await db.doc('seats/'+id+'-'+i).set({code:id,n:i,pid:'',pname:'',fen:START,t:'w',wt:t*60000,bt:t*60000,ts:0,res:'',why:'',last:[]});
+ openLobby(id)}catch(e){alert('Could not create lobby: '+(e.message||e))}
+ $('mk').disabled=false}
+function openLobby(c){code=c;sel=null;try{location.hash=c}catch(e){}render()}
+async function start(){const l=L[code];const now=Date.now();
+ await db.doc('lobbies/'+code).update({started:true});
+ for(const s of seatsOf(code))await db.doc('seats/'+s.id).update(s.pid?{ts:now}:{res:'empty',why:'no player'})}
+async function end(id,res,why){await db.doc('seats/'+id).update({res,why})}
+async function move(s,m){const l=L[code],st=parse(s.fen),n=apply(st,m),now=Date.now(),k=st.t+'t';
+ const upd={fen:fen(n),t:n.t,[k]:Math.max(0,s[k]-(now-s.ts))+l.inc*1000,ts:now,last:[m.f,m.t]};
+ if(!gen(n).length){const chk=attacked(n.b,n.b.indexOf(n.t==='w'?'K':'k'),st.t);upd.res=chk?(st.t==='w'?'1-0':'0-1'):'1/2-1/2';upd.why=chk?'checkmate':'stalemate'}
+ try{await db.doc('seats/'+s.id).update(upd)}catch(e){}}
+function onBoard(e){
+ const a=e.target.closest('[data-act]');
+ if(a){const act=a.dataset.act,s=S[a.dataset.id];
+  if(act==='join'){db.doc('seats/'+s.id).get().then(d=>{if(!d.data().pid)db.doc('seats/'+s.id).update({pid:me,pname:name()})})}
+  if(act==='leave')db.doc('seats/'+s.id).update({pid:'',pname:''});
+  if(act==='start')start();
+  if(act==='copy'){navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>{a.textContent='Copied!'},()=>{})}
+  if(act==='resign'&&confirm('Resign this game?')){const l=L[code];end(s.id,myCol(s,l)==='w'?'0-1':'1-0','resign')}
+  if(act==='del'&&confirm('Delete this lobby?')){const id=code;code=null;try{location.hash=''}catch(x){}seatsOf(id).forEach(x=>db.doc('seats/'+x.id).delete());db.doc('lobbies/'+id).delete();render()}
+  if(act==='back'){const m=L[code]&&!L[code].started&&!isHost(L[code])&&seatsOf(code).find(s=>s.pid===me);if(m)db.doc('seats/'+m.id).update({pid:'',pname:''});code=null;try{location.hash=''}catch(x){}render()}
+  return}
+ const q=e.target.closest('.sq');if(!q)return;
+ const s=S[q.dataset.id],l=L[code],sq=+q.dataset.sq;if(!s||!l||!l.started||s.res)return;
+ const mc=myCol(s,l),st=parse(s.fen);if(!mc||st.t!==mc)return;
+ if(sel&&sel.id===s.id){const m=gen(st).find(m=>m.f===sel.sq&&m.t===sq);if(m){sel=null;move(s,m);return}}
+ const p=st.b[sq];sel=p&&col(p)===mc?{id:s.id,sq}:null;render()}
+
+/* ---------- rendering ---------- */
+function boardHTML(s,l){
+ const st=parse(s.fen),mc=myCol(s,l),flip=mc==='b',live=l.started&&!s.res;
+ const wn=l.hostWhite?l.hostName:s.pname,bn=l.hostWhite?s.pname:l.hostName;
+ let targets={};if(hints&&sel&&sel.id===s.id)gen(st).filter(m=>m.f===sel.sq).forEach(m=>targets[m.t]=1);
+ let sq='';for(let i=0;i<64;i++){const x=flip?63-i:i,p=st.b[x];
+  const cls=['sq',((x>>3)+(x&7))%2?'k':'',s.last&&s.last.includes(x)?'l':'',sel&&sel.id===s.id&&sel.sq===x?'s':'',targets[x]?(p?'hc':'h'):''].join(' ');
+  sq+=`<div class="${cls}" data-id="${s.id}" data-sq="${x}">${p?`<span class="pc ${col(p)}">${G[p.toLowerCase()]}</span>`:''}</div>`}
+ const side=c=>`<div class="pl"><span>${c==='w'?'○':'●'} ${esc(c==='w'?wn:bn)||'—'}</span><span class="clk" data-id="${s.id}" data-side="${c}">${fmt(clockMs(s,c))}</span></div>`;
+ const top=flip?'w':'b',bot=flip?'b':'w';
+ let msg=s.res?(s.res==='empty'?'Empty seat':`${s.res} · ${esc(s.why)}`):!l.started?'Waiting to start':(st.t==='w'?'White':'Black')+' to move';
+ const canR=live&&mc;
+ return `<div class="g${mc&&live&&st.t===mc?' my':''}">${side(top)}<div class="bd">${sq}</div>${side(bot)}<div class="st"><span>${msg}</span>${canR?`<button class="d" data-act="resign" data-id="${s.id}">Resign</button>`:''}</div></div>`}
+function renderOld(){
+ $('home').hidden=!!code;$('lobby').hidden=!code;$('who').textContent=me?'':'Not signed in';
+ const ls=Object.values(L).sort((a,b)=>b.created-a.created);
+ $('list').innerHTML=ls.length?ls.map(l=>{const ss=seatsOf(l.id),f=ss.filter(s=>s.pid).length;
+  return `<div class="li"><span><b>${l.id}</b> · ${esc(l.hostName)} <span class="mut">· ${f}/${l.seats} players · ${l.time}+${l.inc} · ${l.started?'in progress':'open'}</span></span><button class="p" onclick="openLobby('${l.id}')">${l.started?'Watch':'Open'}</button></div>`}).join(''):'No lobbies yet. Create one!';
+ if(!code)return;
+ const l=L[code];
+ if(!l){$('lobby').innerHTML=`<div class="card"><p>Lobby ${esc(code)} not found (or deleted).</p><button data-act="back">Back</button></div>`;return}
+ const ss=seatsOf(code),host=isHost(l);
+ const tally=ss.reduce((a,s)=>{if(!s.res||s.res==='empty')return a;const hw=(s.res==='1-0')===l.hostWhite;s.res==='1/2-1/2'?a.d++:hw?a.w++:a.l++;return a},{w:0,d:0,l:0});
+ const mine=ss.find(s=>s.pid===me&&!host);
+ let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2>Lobby ${l.id} · host ${esc(l.hostName)}</h2><span class="mut">${l.seats} boards · ${l.time} min + ${l.inc}s · host plays ${l.hostWhite?'White':'Black'}</span></div><div class="row"><span class="tag">Host score: ${tally.w}W ${tally.d}D ${tally.l}L</span>`;
+ if(host&&!l.started)h+=`<button class="p" data-act="start" ${ss.some(s=>s.pid)?'':'disabled'}>Start games</button>`;
+ if(host)h+=`<button class="d" data-act="del">Delete</button>`;
+ h+=`<button data-act="back">Leave view</button></div></div></div>`;
+ if(!l.started){h+=`<div class="card"><h2>Seats</h2>`+ss.map(s=>`<div class="li"><span>Board ${s.n+1}: ${s.pid?esc(s.pname)+(s.pid===me?' (you)':''):'<span class="mut">open</span>'}</span>${s.pid===me?`<button data-act="leave" data-id="${s.id}">Leave</button>`:(!s.pid&&!host&&!mine&&me?`<button class="p" data-act="join" data-id="${s.id}">Take seat</button>`:'')}</div>`).join('')+`<p class="mut" style="margin-bottom:0">${host?'Share the lobby code with friends. Start when enough seats are filled; empty seats are skipped.':'Waiting for the host to start.'}</p></div>`}
+ else{const show=host||!mine?ss.filter(s=>s.res!=='empty'||host):[mine];
+  h+=`<div class="grid ${show.length===1?'one':''}">${show.map(s=>boardHTML(s,l)).join('')}</div>`}
+ $('lobby').innerHTML=h}
+function render(){renderOld();const l=L[code];if(!code||!l)return;
+ const ss=seatsOf(code),host=isHost(l),mine=ss.find(s=>s.pid===me&&!host),seated=ss.filter(s=>s.pid).length,live=ss.filter(s=>l.started&&!s.res),done=l.started&&!live.length;
+ const hc=l.hostWhite?'w':'b',wait=live.filter(s=>parse(s.fen).t===hc).length,role=host?'Host':mine?'Player':'Spectator';
+ const sc=ss.reduce((a,s)=>{if(!s.res||s.res==='empty')return a;s.res==='1/2-1/2'?a.d++:((s.res==='1-0')===l.hostWhite?a.w++:a.l++);return a},{w:0,d:0,l:0});
+ const msg=!l.started?(host?`${seated} of ${l.seats} seats filled. Start when your friends have joined.`:mine?`You’re seated on board ${mine.n+1}. Waiting for the host to start…`:'Choose an open seat below to join.'):done?'All games are finished.':host?`${live.length} games running · ${wait} waiting for your move`:mine?(parse(mine.fen).t===myCol(mine,l)?'It’s your move!':'Waiting for the host to move…'):`${live.length} games running · you’re watching`;
+ let h=`<div class="bn"><div class="bt"><span class="dot${l.started&&!done?' go':''}"></span><span>You’re in lobby</span><span class="code">${esc(l.id)}</span><span class="role">${role}</span></div><div class="bs">${msg}</div><div class="row">`;
+ if(host&&!l.started)h+=`<button class="p" data-act="start" ${seated?'':'disabled'}>Start games</button>`;
+ if(l.started)h+=`<span class="tag">Host ${sc.w}W ${sc.d}D ${sc.l}L</span>`;
+ h+=`<button data-act="copy">Copy code</button>`+(host?`<button class="d" data-act="del">Delete</button>`:'')+`<button data-act="back">Leave lobby</button></div></div>`;
+ if(!l.started)h+=`<div class="card"><h2>Seats · ${l.time}+${l.inc} · host plays ${l.hostWhite?'White':'Black'}</h2><div class="seats">`+ss.map(s=>`<div class="seat${s.pid===me?' me':''}"><div class="av">${s.pid?esc((s.pname||'?')[0]).toUpperCase():'+'}</div><b>${s.pid?esc(s.pname)+(s.pid===me?' (you)':''):'Open seat'}</b><span class="mut">Board ${s.n+1}</span>${!s.pid&&!host&&!mine&&me?`<button class="p" data-act="join" data-id="${s.id}">Join</button>`:s.pid===me?`<button data-act="leave" data-id="${s.id}">Leave seat</button>`:''}</div>`).join('')+`</div></div>`;
+ else h+=($('lobby').querySelector('.grid')||{outerHTML:''}).outerHTML;
+ $('lobby').innerHTML=h}
+function tick(){
+ document.querySelectorAll('.clk').forEach(el=>{const s=S[el.dataset.id];if(!s)return;const ms=clockMs(s,el.dataset.side);el.textContent=fmt(ms);
+  const run=s.ts&&!s.res&&s.t===el.dataset.side;el.className='clk'+(run?' on':'')+(run&&ms<15000?' low':'')});
+ const l=L[code];if(!l||!l.started)return;
+ for(const s of seatsOf(code)){if(s.res||!s.ts||flagged.has(s.id)||!(isHost(l)||s.pid===me))continue;
+  if(clockMs(s,s.t)<=0){flagged.add(s.id);end(s.id,s.t==='w'?'0-1':'1-0','time')}}}
+
+/* ---------- init ---------- */
+$('nm').value=store('sc_name')||'';$('th').value=store('sc_th')||'green';$('hn').value=store('sc_hn')||'1';
+function applySet(){document.body.dataset.b=$('th').value;hints=$('hn').value==='1';store('sc_name',$('nm').value);store('sc_th',$('th').value);store('sc_hn',$('hn').value);render()}
+['nm','th','hn'].forEach(i=>$(i).addEventListener('change',applySet));applySet();
+$('mk').onclick=create;$('lobby').addEventListener('click',onBoard);
+setInterval(tick,250);
+if(location.hash.length>1)code=location.hash.slice(1).toUpperCase();
+render();
+/* >>> PASTE YOUR FIREBASE CONFIG HERE (see README.md) <<< */
+const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE",projectId:"PASTE",appId:"PASTE"};
+(()=>{try{
+ if(FIREBASE_CONFIG.apiKey.startsWith('PASTE')){$('list').textContent='Setup needed: add your Firebase config at the bottom of index.html (see README).';return}
+ firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+ me=store('sc_id');if(!me){me=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();store('sc_id',me)}
+ const err=e=>{$('list').textContent='Database error: '+(e.message||e)};
+ db.collection('lobbies').onSnapshot(sn=>{L={};sn.docs.forEach(d=>L[d.id]={id:d.id,...d.data()});render()},err);
+ db.collection('seats').onSnapshot(sn=>{S={};sn.docs.forEach(d=>S[d.id]={id:d.id,...d.data()});render()},err);
+ render();
+}catch(e){$('list').textContent='Could not connect: '+(e.message||e)}})();
+</script>
+</body>
+</html>
